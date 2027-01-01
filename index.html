@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="./manifest.json">
+  <title>CFO Mobile v22.1 Heatmap — Stand-Alone</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --card-2: #0b1220; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --green: #10b981; --green-soft: rgba(16,185,129,0.16);
+      --amber: #f59e0b; --amber-soft: rgba(245,158,11,0.16);
+      --purple: #a78bfa; --red: #ef4444; --red-soft: rgba(239,68,68,0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.38;
+      padding: 8px 8px 48px;
+    }
+    .app { max-width: 540px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px; gap: 6px;
+    }
+    header h1 { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.01em; }
+    header .sub { font-size: 0.66rem; color: var(--muted); }
+    .hdr-right { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+    .badge {
+      font-size: 0.62rem; padding: 2px 7px; border-radius: 999px;
+      background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4);
+      font-weight: 700; white-space: nowrap;
+    }
+    .badge-amber { background: var(--amber-soft); color: #fde68a; border-color: rgba(245,158,11,0.45); }
+    .badge-purple { background: rgba(167,139,250,0.16); color: #ddd6fe; border-color: rgba(167,139,250,0.45); }
+    .badge-red { background: var(--red-soft); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    .badge-muted { background: rgba(148,163,184,0.12); color: #cbd5e1; border-color: rgba(148,163,184,0.35); }
+
+    /* HERO 3-SECONDI */
+    .dash {
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border: 1.5px solid var(--green); border-radius: 14px;
+      padding: 11px; margin-bottom: 10px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.45);
+    }
+    .dash.state-warn { border-color: var(--amber); }
+    .dash.state-bad { border-color: var(--red); }
+
+    .hero-light {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 11px; border-radius: 10px; margin-bottom: 9px;
+      font-weight: 800; font-size: 0.92rem; gap: 8px;
+      background: var(--green-soft); border: 1px solid rgba(16,185,129,0.45); color: #6ee7b7;
+    }
+    .hero-light.warn { background: var(--amber-soft); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+    .hero-light.bad { background: var(--red-soft); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    .hero-delta { font-size: 1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .dash-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 9px;
+    }
+    .d-box {
+      background: rgba(11,18,32,0.88); border: 1px solid rgba(51,65,85,0.9);
+      border-radius: 10px; padding: 8px 7px; text-align: center;
+    }
+    .d-box.mutuo { border-color: rgba(56,189,248,0.5); }
+    .d-box.bbva { border-color: rgba(16,185,129,0.55); background: rgba(16,185,129,0.08); }
+    .d-box.pac { border-color: rgba(167,139,250,0.75); background: rgba(167,139,250,0.12); }
+    .d-box.fineco { border-color: rgba(245,158,11,0.5); }
+    .d-lbl { font-size: 0.59rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); font-weight: 700; }
+    .d-val { font-size: 1.15rem; font-weight: 800; margin-top: 1px; font-variant-numeric: tabular-nums; }
+    .d-sub { font-size: 0.62rem; color: #cbd5e1; margin-top: 1px; }
+
+    .hero-input-box {
+      background: var(--card-2); border: 1px solid rgba(56,189,248,0.45);
+      border-radius: 10px; padding: 8px 10px;
+    }
+    .hero-input-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.76rem; gap: 6px; margin-bottom: 4px;
+    }
+    .num-input-wrap { display: flex; align-items: center; gap: 6px; }
+    .num-input {
+      width: 100%; background: #0f172a; border: 1.5px solid var(--accent); border-radius: 8px;
+      color: var(--text); font-size: 1.12rem; font-weight: 800; padding: 8px 10px;
+      text-align: right; font-variant-numeric: tabular-nums; outline: none;
+    }
+    .hero-meta {
+      font-size: 0.66rem; color: var(--muted); margin-top: 5px;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px;
+    }
+    .condo-alert {
+      margin-top: 8px; padding: 6px 9px; border-radius: 8px; font-size: 0.7rem;
+      background: var(--amber-soft); border: 1px solid rgba(245,158,11,0.45); color: #fde68a;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .hidden { display: none !important; }
+
+    details.sec {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 8px; overflow: hidden;
+    }
+    details.sec > summary {
+      list-style: none; cursor: pointer; padding: 12px;
+      font-size: 0.88rem; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      user-select: none; background: rgba(30,41,59,0.95);
+    }
+    details.sec > summary::-webkit-details-marker { display: none; }
+    details.sec > summary .chev { font-size: 0.78rem; color: var(--muted); transition: transform 0.2s; }
+    details.sec[open] > summary .chev { transform: rotate(180deg); color: var(--accent); }
+    details.sec[open] > summary { border-bottom: 1px solid var(--border); }
+    .sec-body { padding: 10px; }
+
+    .big-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+    .big-btn {
+      min-height: 60px; border-radius: 12px; padding: 9px 8px;
+      background: var(--card-2); border: 1.5px solid var(--border);
+      color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; gap: 2px; font-weight: 700; font-size: 0.84rem;
+    }
+    .big-btn.span-2 { grid-column: span 2; }
+    .big-btn:active { transform: scale(0.97); }
+    .big-btn .amt { font-size: 0.86rem; font-weight: 800; color: #fde68a; }
+    .big-btn.cond { border-color: rgba(245,158,11,0.65); background: rgba(245,158,11,0.09); }
+    .big-btn.rc { border-color: rgba(56,189,248,0.55); background: rgba(56,189,248,0.07); }
+    .big-btn.figli { border-color: rgba(167,139,250,0.55); background: rgba(167,139,250,0.07); }
+    .big-btn.auto { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.07); }
+    .big-btn.custom { border-style: dashed; border-color: var(--muted); }
+
+    .slider-row {
+      background: var(--card-2); border: 1px solid rgba(51,65,85,0.85);
+      border-radius: 10px; padding: 8px 10px; margin-bottom: 8px;
+    }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; margin-bottom: 3px; gap: 6px; }
+    .slider-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; gap: 6px; }
+    input[type="range"] { width: 100%; height: 26px; accent-color: var(--green); cursor: pointer; }
+    input[type="range"].purple { accent-color: var(--purple); }
+    input[type="range"].amber { accent-color: var(--amber); }
+
+    .status-box {
+      border-radius: 9px; padding: 8px 10px; font-size: 0.78rem; font-weight: 700;
+      margin-top: 7px; border: 1px solid transparent;
+    }
+    .status-ok { background: var(--green-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.4); }
+    .status-warn { background: var(--amber-soft); color: #fde68a; border-color: rgba(245,158,11,0.45); }
+    .status-bad { background: var(--red-soft); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+
+    .week-select { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+    .w-btn {
+      padding: 8px 2px; font-size: 0.72rem; font-weight: 700; border-radius: 8px;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+    }
+    .w-btn.active { background: #1e3a5f; border-color: var(--accent); color: #bae6fd; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 6px 0 8px; }
+    .kpi {
+      background: var(--card-2); border: 1px solid rgba(51,65,85,0.8);
+      border-radius: 8px; padding: 6px 4px; text-align: center;
+    }
+    .kpi .lbl { font-size: 0.56rem; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi .val { font-size: 0.82rem; font-weight: 800; margin-top: 1px; font-variant-numeric: tabular-nums; }
+
+    .bucket-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px; background: var(--card-2); border: 1px solid rgba(51,65,85,0.75);
+      border-radius: 8px; margin-bottom: 5px; font-size: 0.74rem; gap: 6px;
+    }
+    .bucket-btn {
+      padding: 3px 7px; font-size: 0.65rem; border-radius: 6px;
+      background: transparent; color: #bae6fd; border: 1px solid rgba(56,189,248,0.45); cursor: pointer;
+    }
+
+    .opt-item {
+      display: flex; align-items: center; gap: 8px; background: var(--card-2);
+      border: 1px solid rgba(51,65,85,0.85); border-radius: 9px; padding: 8px;
+      font-size: 0.78rem; margin-bottom: 6px; cursor: pointer;
+    }
+    .opt-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+
+    .macro-log {
+      max-height: 150px; overflow-y: auto; border: 1px solid rgba(51,65,85,0.7);
+      border-radius: 9px; padding: 5px 8px; background: var(--card-2); font-size: 0.73rem; margin-top: 6px;
+    }
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 0; border-bottom: 1px solid rgba(51,65,85,0.4); gap: 6px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-del {
+      padding: 3px 7px; font-size: 0.68rem; color: #fca5a5;
+      background: transparent; border: 1px solid rgba(239,68,68,0.45); border-radius: 6px; cursor: pointer;
+    }
+
+    .toolbar { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    button.sm-btn {
+      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 9px 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    button.btn-save { background: rgba(16,185,129,0.2); border-color: var(--green); color: #6ee7b7; }
+    button.btn-reset { background: var(--red-soft); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+    .chip {
+      background: var(--card-2); color: #cbd5e1; border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 9px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+    .chip.active { background: rgba(16,185,129,0.22); border-color: var(--green); color: #6ee7b7; }
+
+    .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; min-width: 310px; }
+    th, td { padding: 6px 5px; border-bottom: 1px solid rgba(51,65,85,0.6); vertical-align: top; }
+    th { color: var(--muted); text-align: left; font-size: 0.6rem; text-transform: uppercase; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.tot-row td { font-weight: 800; border-top: 1.5px solid var(--amber); color: #fde68a; background: rgba(245,158,11,0.08); }
+    tr.hl-row td { background: rgba(16,185,129,0.14); color: #6ee7b7; font-weight: 700; }
+    .tag { display: inline-block; font-size: 0.6rem; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(245,158,11,0.18); color: #fde68a; font-family: monospace; white-space: nowrap; }
+    .tag.b { background: rgba(56,189,248,0.18); color: #bae6fd; }
+    .tag.p { background: rgba(167,139,250,0.18); color: #ddd6fe; }
+    .tag.g { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .note { font-size: 0.69rem; color: var(--muted); margin-top: 6px; }
+    .save-msg { font-size: 0.7rem; color: #6ee7b7; text-align: center; margin-top: 6px; min-height: 15px; }
+    .sec-sub { font-size: 0.76rem; font-weight: 700; color: #e2e8f0; margin: 9px 0 4px; }
+    .legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.65rem; color: var(--muted); margin-top: 4px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 3px; }
+    svg { width: 100%; height: auto; display: block; }
+    .chart-box { background: var(--card-2); border: 1px solid rgba(51,65,85,0.75); border-radius: 9px; padding: 6px; margin-top: 5px; }
+
+    /* BOTTOM SHEET INLINE (no prompt()) */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.72);
+      display: flex; align-items: flex-end; justify-content: center;
+      z-index: 999; padding: 0;
+    }
+    .sheet-panel {
+      width: 100%; max-width: 540px; background: var(--card);
+      border-top: 2px solid var(--accent); border-radius: 16px 16px 0 0;
+      padding: 14px 12px 20px; box-shadow: 0 -10px 28px rgba(0,0,0,0.55);
+    }
+    .sheet-title { font-size: 0.94rem; font-weight: 800; margin-bottom: 10px; }
+    .sheet-field { margin-bottom: 9px; }
+    .sheet-field label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    .sheet-input {
+      width: 100%; background: var(--card-2); border: 1.5px solid var(--border);
+      border-radius: 9px; color: var(--text); font-size: 1rem; font-weight: 700; padding: 9px 10px; outline: none;
+    }
+    .sheet-input:focus { border-color: var(--accent); }
+    .sheet-err { font-size: 0.72rem; color: #fca5a5; min-height: 16px; margin-bottom: 6px; }
+    .sheet-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+
+    .checkin-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.82);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1200; padding: 12px;
+    }
+    .checkin-card {
+      width: 100%; max-width: 420px; background: var(--card);
+      border: 1.5px solid var(--accent); border-radius: 16px;
+      padding: 15px 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    }
+    .checkin-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px;
+    }
+    .checkin-title { font-size: 0.98rem; font-weight: 800; color: #f8fafc; }
+    .checkin-summary {
+      margin-top: 10px; padding: 10px; border-radius: 10px;
+      background: var(--card-2); border: 1px solid var(--border);
+      font-size: 0.8rem; line-height: 1.45;
+    }
+    .checkin-summary .row {
+      display: flex; justify-content: space-between; margin-bottom: 4px; gap: 8px;
+    }
+    .checkin-summary .row:last-child { margin-bottom: 0; }
+
+    .ci-heatmap { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .ci-hm-cell { border-radius: 8px; padding: 7px 8px; font-size: 0.74rem; font-weight: 700; border: 1px solid transparent; }
+    .ci-hm-cell.ok { background: var(--green-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.45); }
+    .ci-hm-cell.warn { background: rgba(245,158,11,0.18); color: #fde68a; border-color: rgba(245,158,11,0.5); }
+    .ci-hm-cell.orange { background: rgba(249,115,22,0.2); color: #fdba74; border-color: rgba(249,115,22,0.55); }
+    .ci-hm-cell.bad { background: var(--red-soft); color: #fca5a5; border-color: rgba(239,68,68,0.55); }
+    .ci-hm-sub { display: block; font-size: 0.65rem; font-weight: 600; opacity: 0.92; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>CFO Mobile v22.1 Heatmap</h1>
+        <div class="sub">Ciclo 28→27 · Stipendi 27 · 4.900 € netti</div>
+      </div>
+      <div class="hdr-right">
+        <span class="badge badge-muted" id="badge-tari">TARI: log</span>
+        <span class="badge" id="hdr-save">OK</span>
+      </div>
+    </header>
+
+    <!-- HERO: 3-SECONDI + UNICA FONTE DI VERITÀ FINECO -->
+    <section class="dash" id="hero-dash">
+      <div class="hero-light" id="hero-light">
+        <span id="hero-status-lbl">IN BOLLA</span>
+        <span class="hero-delta" id="hero-delta">+0 €</span>
+      </div>
+
+      <div class="dash-grid">
+        <div class="d-box mutuo">
+          <div class="d-lbl">1. Mutuo</div>
+          <div class="d-val" id="d-mutuo" style="color:#38bdf8;">1.300 €</div>
+          <div class="d-sub">Solo rata</div>
+        </div>
+        <div class="d-box bbva">
+          <div class="d-lbl">2. BBVA</div>
+          <div class="d-val" id="d-bbva" style="color:#6ee7b7;">1.194 €</div>
+          <div class="d-sub" id="d-bbva-sub">~299 €/sett</div>
+        </div>
+        <div class="d-box pac">
+          <div class="d-lbl">3. Consulente Fineco</div>
+          <div class="d-val" id="d-pac" style="color:#ddd6fe;">60 €/m</div>
+          <div class="d-sub" id="d-pac-sub">ETF</div>
+        </div>
+        <div class="d-box fineco">
+          <div class="d-lbl">4. Resta su Fineco</div>
+          <div class="d-val" id="d-fineco" style="color:#fde68a;">2.346 €</div>
+          <div class="d-sub" id="d-fineco-sub">Riserve: 631 €/m</div>
+        </div>
+      </div>
+
+      <div class="hero-input-box">
+        <div class="hero-input-head">
+          <span><strong>Saldo reale Fineco oggi</strong> (esclusi 28k)</span>
+          <span id="hero-need" style="color:#bae6fd; font-weight:700;">Copre: 0 €</span>
+        </div>
+        <div class="num-input-wrap">
+          <input type="number" inputmode="decimal" step="0.01" id="r-fineco-now" class="num-input" value="2500" placeholder="Es. 2500">
+          <span style="font-weight:800; color:var(--muted);">€</span>
+        </div>
+        <div class="hero-meta">
+          <span id="hero-formula">Fissi mese + prossima rata</span>
+          <span id="hero-period">Rif: Gen 2027</span>
+        </div>
+      </div>
+
+      <div class="condo-alert hidden" id="condo-hero-alert">
+        <span id="condo-hero-txt">Condominio aggiustato</span>
+        <strong>ATTIVO</strong>
+      </div>
+    </section>
+
+    <!-- 1. SEMAFORO BBVA -->
+    <details class="sec" open>
+      <summary>
+        <span>Semaforo BBVA (Settimanale)</span>
+        <span class="badge" id="sum-bbva-badge">VERDE</span>
+        <span class="chev">▼</span>
+      </summary>
+      <div class="sec-body">
+        <div class="week-select">
+          <button class="w-btn active" onclick="setWeek(1)" id="wb-1">S1 (~4)</button>
+          <button class="w-btn" onclick="setWeek(2)" id="wb-2">S2 (~11)</button>
+          <button class="w-btn" onclick="setWeek(3)" id="wb-3">S3 (~19)</button>
+          <button class="w-btn" onclick="setWeek(4)" id="wb-4">S4 (27)</button>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>Saldo reale su BBVA oggi</span>
+            <span id="w-target-lbl" style="font-size:0.72rem; color:#bae6fd; font-weight:700;">Target: 0 €</span>
+          </div>
+          <div class="num-input-wrap">
+            <input type="number" inputmode="decimal" step="0.01" id="r-bbva-now" class="num-input" value="903">
+            <span style="font-weight:800; color:var(--muted);">€</span>
+          </div>
+        </div>
+        <div id="bbva-status" class="status-box status-ok"></div>
+        <div class="kpi-grid" style="margin-top:8px;">
+          <div class="kpi"><div class="lbl">Residuo Reale</div><div class="val" id="bbva-rem" style="color:#6ee7b7;">0 €</div></div>
+          <div class="kpi"><div class="lbl">Quota / Sett.</div><div class="val" id="bbva-quota" style="color:#bae6fd;">0 €</div></div>
+          <div class="kpi"><div class="lbl">Target Fine</div><div class="val" id="bbva-tgt">0 €</div></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 2. PAGAMENTI MACRO & SECCHI SEPARATI -->
+    <details class="sec">
+      <summary>
+        <span>Pagamenti Macro & Anzianità Secchi</span>
+        <span class="badge badge-amber" id="sum-macro-badge">OK</span>
+        <span class="chev">▼</span>
+      </summary>
+      <div class="sec-body">
+        <div class="big-grid">
+          <button class="big-btn cond span-2" onclick="openSheet('condo')">
+            <span>Condominio (cifra esatta)</span>
+            <span class="amt" id="btn-condo-last">Ultima: 500 € → 167 €/m</span>
+          </button>
+          <button class="big-btn rc" onclick="addMacro('RC Auto', 800, 'rc')">
+            <span>RC Auto</span><span class="amt">800 €</span>
+          </button>
+          <button class="big-btn figli" onclick="addMacro('Inglese', 275, 'figli')">
+            <span>Inglese</span><span class="amt">275 €</span>
+          </button>
+          <button class="big-btn figli" onclick="addMacro('Piscina', 200, 'figli')">
+            <span>Piscina</span><span class="amt">200 €</span>
+          </button>
+          <button class="big-btn auto" onclick="addMacro('Guasto Auto', 150, 'auto')">
+            <span>Guasto Auto</span><span class="amt">150 €</span>
+          </button>
+          <button class="big-btn custom span-2" onclick="openSheet('custom')">
+            <span>+ Altra spesa macro</span>
+            <span class="amt" style="color:#cbd5e1;">Nome e importo €</span>
+          </button>
+        </div>
+
+        <div class="sec-sub">Anzianità / Reset secchi (indipendente dal log)</div>
+        <div class="bucket-row"><span>Condominio: <strong id="age-condo">-</strong></span><button class="bucket-btn" onclick="resetBucket('condo')">Reset oggi</button></div>
+        <div class="bucket-row"><span>RC Auto: <strong id="age-rc">-</strong></span><button class="bucket-btn" onclick="resetBucket('rc')">Reset oggi</button></div>
+        <div class="bucket-row"><span>Figli (Ingl./Pisc.): <strong id="age-figli">-</strong></span><button class="bucket-btn" onclick="resetBucket('figli')">Reset oggi</button></div>
+        <div class="bucket-row"><span>Guasti Auto: <strong id="age-auto">-</strong></span><button class="bucket-btn" onclick="resetBucket('auto')">Reset oggi</button></div>
+        <div class="bucket-row"><span>Avvio PAC: <strong id="age-pac">-</strong></span><button class="bucket-btn" onclick="resetBucket('pacStart')">Reset oggi</button></div>
+
+        <div class="slider-row" style="margin-top:8px;">
+          <div class="slider-head">
+            <span>Periodo riferimento controllo riserve</span>
+            <strong id="v-months">0 mesi (oggi)</strong>
+          </div>
+          <input type="range" id="r-months" min="0" max="24" step="1" value="0">
+          <div class="slider-meta">
+            <span id="ref-start-lbl">Da: oggi</span>
+            <button type="button" class="bucket-btn" onclick="startToday()">Parto da oggi (0)</button>
+          </div>
+        </div>
+        <div id="fineco-res-status" class="status-box status-ok"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <strong style="font-size:0.78rem;">Log pagamenti registrati</strong>
+          <button class="log-del" onclick="clearMacro()">Svuota log</button>
+        </div>
+                <div class="slider-meta" id="macro-rec-summary" style="margin-top:6px;">
+          <span>Ricorrenti: 0 €/m</span>
+          <span>Puntuali: 0 €</span>
+        </div>
+        <div class="macro-log" id="macro-log"></div>
+      </div>
+    </details>
+
+    <!-- 3. LEVE & MICRO-TAGLI -->
+    <details class="sec">
+      <summary>
+        <span>Leve, Luce, Auto 50€ & PAC %</span>
+        <span class="badge badge-purple" id="sum-pac-badge">PAC 60 €/m</span>
+        <span class="chev">▼</span>
+      </summary>
+      <div class="sec-body">
+        <div class="slider-row">
+          <div class="slider-head"><span>Spesa alimentare</span><strong id="v-groc">1.004 €/m</strong></div>
+          <input type="range" id="r-groc" min="500" max="1200" step="10" value="1004">
+          <div class="slider-meta"><span>500 €</span><span id="w-groc">~232 €/sett</span><span>1.200 €</span></div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Uscite / cazzatine</span><strong id="v-misc">200 €/m</strong></div>
+          <input type="range" class="amber" id="r-misc" min="0" max="450" step="10" value="200">
+          <div class="slider-meta"><span>0 €</span><span id="w-misc">~46 €/sett</span><span>450 €</span></div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Solo Corrente (Luce)</span><strong id="v-elec">100 €/m</strong></div>
+          <input type="range" id="r-elec" min="0" max="350" step="10" value="100">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Cuscino guasti Auto (Fineco)</span><strong id="v-auto-buf" style="color:#fde68a;">50 €/m</strong></div>
+          <input type="range" class="amber" id="r-auto-buf" min="0" max="200" step="5" value="50">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>% margine al Consulente Fineco</span><strong id="v-pct" style="color:#ddd6fe;">70%</strong></div>
+          <input type="range" class="purple" id="r-pct" min="25" max="100" step="5" value="70">
+        </div>
+        <label class="opt-item">
+          <input type="checkbox" id="opt-luce-bbva">
+          <span>Sposta la <strong>Luce</strong> su BBVA</span>
+        </label>
+        <label class="opt-item">
+          <input type="checkbox" id="opt-auto-bbva">
+          <span>Sposta <strong>Auto lavoro (500 €)</strong> su BBVA</span>
+        </label>
+        <div class="status-box status-ok" id="cut-channel-pill" style="margin-top:6px;">
+          Micro-taglio attivo: BBVA −10 € · PAC +10 €
+        </div>
+      </div>
+    </details>
+
+    <!-- 4. DETTAGLIO BONIFICI & RICONCILIAZIONE -->
+    <details class="sec">
+      <summary>
+        <span>Dettaglio Bonifici & Riconciliazione</span>
+        <span class="badge" id="sum-recon-badge">4.900 €</span>
+        <span class="chev">▼</span>
+      </summary>
+      <div class="sec-body">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Voce</th><th>Canale</th><th>Causale</th><th class="num">€/m</th></tr>
+            </thead>
+            <tbody id="tbl-reserves"></tbody>
+          </table>
+        </div>
+        <p class="note">
+          <strong>Condominio:</strong> <span id="detail-condo-note">500 € → 167 €/m</span>.
+          <strong>Fondo Progetto 28.000 €:</strong> fuori app (auto nuova / mobili).
+          <strong>TARI:</strong> non mappata nel budget mensile.
+        </p>
+      </div>
+    </details>
+
+    <!-- 5. GUADAGNO ETF & GRAFICI SVG -->
+    <details class="sec">
+      <summary>
+        <span>Guadagno ETF & Micro-Tagli</span>
+        <span class="badge" id="sum-cut-badge">+10 €/m</span>
+        <span class="chev">▼</span>
+      </summary>
+      <div class="sec-body">
+        <div class="slider-row">
+          <div class="slider-head"><span>Orizzonte ETF</span><strong id="v-yrs" style="color:#ddd6fe;">10 anni</strong></div>
+          <input type="range" class="purple" id="r-yrs" min="3" max="25" step="1" value="10">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Rendimento medio annuo stimato</span><strong id="v-rate" style="color:#6ee7b7;">6,0%</strong></div>
+          <input type="range" id="r-rate" min="2" max="10" step="0.5" value="6">
+        </div>
+
+        <div class="sec-sub">PAC base (<span id="etf-base-lbl">50 €/m</span>) — tasse 26% sul gain</div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Versato</div><div class="val" id="k-inv">0 €</div></div>
+          <div class="kpi"><div class="lbl">Valore</div><div class="val" id="k-val" style="color:#ddd6fe;">0 €</div></div>
+          <div class="kpi"><div class="lbl">Gain lordo</div><div class="val" id="k-gain" style="color:#6ee7b7;">+0 €</div></div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="lbl">Tasse 26%</div><div class="val" id="k-tax" style="color:#fca5a5;">-0 €</div></div>
+          <div class="kpi"><div class="lbl">Gain netto</div><div class="val" id="k-net-gain" style="color:#6ee7b7;">+0 €</div></div>
+          <div class="kpi"><div class="lbl">Delta extra netto</div><div class="val" id="k-delta-extra" style="color:#fde68a;">+0 €</div></div>
+        </div>
+
+        <div class="chart-box">
+          <svg id="svg-gain" viewBox="0 0 360 148"></svg>
+          <div class="legend">
+            <span><i class="dot" style="background:#38bdf8;"></i>Versato</span>
+            <span><i class="dot" style="background:#a78bfa;"></i>Valore ETF</span>
+          </div>
+        </div>
+
+        <div class="sec-sub">Micro-tagli extra (BBVA −X € → PAC +X €)</div>
+        <div class="chips" id="cut-chips">
+          <span class="chip" onclick="setCut(2)">+2 €/m</span>
+          <span class="chip" onclick="setCut(5)">+5 €/m</span>
+          <span class="chip active" onclick="setCut(10)">+10 €/m</span>
+          <span class="chip" onclick="setCut(20)">+20 €/m</span>
+          <span class="chip" onclick="setCut(50)">+50 €/m</span>
+          <span class="chip" onclick="setCut(100)">+100 €/m</span>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Taglio extra mensile</span><strong id="v-cut" style="color:#6ee7b7;">+10 €/m</strong></div>
+          <input type="range" id="r-cut" min="0" max="250" step="1" value="10">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Origine (% Cazz. / % Spesa)</span><strong id="v-cut-split" style="color:#fde68a;">70% / 30%</strong></div>
+          <input type="range" class="amber" id="r-cut-split" min="0" max="100" step="5" value="70">
+          <div class="slider-meta">
+            <span id="cut-split-misc">−7 € Cazz.</span>
+            <span id="cut-split-groc">−3 € Spesa</span>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <svg id="svg-bars" viewBox="0 0 360 160"></svg>
+          <div class="legend">
+            <span><i class="dot" style="background:#64748b;"></i>Base</span>
+            <span><i class="dot" style="background:#10b981;"></i>+ Extra</span>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <svg id="svg-dual" viewBox="0 0 360 150"></svg>
+          <div class="legend">
+            <span><i class="dot" style="background:#38bdf8;"></i>Base</span>
+            <span><i class="dot" style="background:#10b981;"></i>+ Extra</span>
+          </div>
+        </div>
+
+        <div class="tbl-wrap" style="margin-top:6px;">
+          <table>
+            <thead><tr><th>Extra/m</th><th class="num">5a</th><th class="num">10a</th><th class="num">15a</th><th class="num">20a</th></tr></thead>
+            <tbody id="tbl-micro"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- 6. SALVATAGGIO & BACKUP -->
+    <details class="sec">
+      <summary>
+        <span>Salvataggio & Backup JSON</span>
+        <span class="chev">▼</span>
+      </summary>
+      <div class="sec-body">
+        <div class="toolbar">
+          <button class="sm-btn btn-save" onclick="saveState(true)">Salva ora</button>
+          <button class="sm-btn" onclick="exportJson()">Esporta JSON</button>
+          <button class="sm-btn" onclick="el('file-import').click()">Importa JSON</button>
+          <button class="sm-btn btn-reset" onclick="resetState()">Reset</button>
+          <input type="file" id="file-import" accept="application/json" style="display:none;" onchange="importJson(event)">
+        </div>
+        <div class="save-msg" id="save-msg"></div>
+      </div>
+    </details>
+  </div>
+
+  <!-- BOTTOM SHEET INLINE -->
+  <div class="sheet-backdrop hidden" id="sheet-backdrop" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet-panel">
+      <div class="sheet-title" id="sheet-title">Nuova spesa</div>
+      <div class="sheet-field" id="sheet-name-wrap">
+        <label for="sheet-name">Nome spesa</label>
+        <input type="text" id="sheet-name" class="sheet-input" placeholder="Es. Gomme, Bollo">
+      </div>
+      <div class="sheet-field">
+        <label for="sheet-amount">Importo (€)</label>
+        <input type="number" inputmode="decimal" step="0.01" id="sheet-amount" class="sheet-input" placeholder="Es. 500">
+      </div>
+      <div class="sheet-field" id="sheet-rec-wrap" style="margin-bottom:8px;">
+        <label for="sheet-freq">Frequenza spesa</label>
+        <select id="sheet-freq" class="sheet-input">
+          <option value="once">Puntuale (una tantum, scala l'atteso)</option>
+          <option value="monthly">Ricorrente / mese (100% pesa al mese)</option>
+          <option value="yearly">Per l'anno (÷12 pesa al mese)</option>
+        </select>
+      </div>
+      <div class="sheet-err" id="sheet-err"></div>
+      <div class="sheet-actions">
+        <button class="sm-btn" onclick="closeSheet()">Annulla</button>
+        <button class="sm-btn btn-save" onclick="submitSheet()">Registra</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'cfo_mobile_v22_1_v5_state';
+
+    // Costanti esplicite e riconciliate (totale uscite fisse base senza condominio = 3.307 €)
+    const INCOME = 4900;
+    const MUTUO_M = 1300;
+    const FIXED_BILLS_M = 820;   // Fissi casa/utenze/abbonamenti addebitati su Fineco
+    const FIXED_OTHER_M = 350;   // Altri addebiti fissi ricorrenti su Fineco
+    const AUTO_WORK_M = 500;     // Auto lavoro (spostabile su BBVA)
+    const RC_M = 133;            // RC Auto (800€ x 2 / 12)
+    const FIGLI_ING_M = 92;      // Inglese 2 figli
+    const FIGLI_PISC_M = 67;     // Piscina 2 figli
+    const BANK_FEE_1_M = 30;     // Spesa bancaria/servizio fissa 1 su Fineco
+    const BANK_FEE_2_M = 15;     // Spesa bancaria/servizio fissa 2 su Fineco
+    const BASE_NO_CONDO = MUTUO_M + FIXED_BILLS_M + FIXED_OTHER_M + AUTO_WORK_M + RC_M + FIGLI_ING_M + FIGLI_PISC_M + BANK_FEE_1_M + BANK_FEE_2_M; // 3307
+
+    const todayIso = () => new Date().toISOString().slice(0, 10);
+    const DEFAULTS = {
+      groc: 1004, misc: 200, elec: 100, autoBuf: 50, pct: 70, cut: 10, cutSplit: 70,
+      yrs: 10, rate: 6, bbvaNow: 903, finecoNow: 2500, months: 0, curWeek: 1,
+      luceInBbva: false, autoInBbva: false, lastCondo: 500, macroLog: [],
+      bucketDates: { pacStart: todayIso(), condo: null, rc: null, figli: null, auto: null }
+    };
+
+    const el = id => document.getElementById(id);
+    const fmt = n => Math.round(n).toLocaleString('it-IT');
+    const fmtExact = n => n.toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+    let curWeek = 1, lastCondo = 500, macroLog = [], bucketDates = Object.assign({}, DEFAULTS.bucketDates);
+    let lastSavedTime = null, hasUnsavedChanges = false, sheetMode = 'condo';
+
+    function fvMonthly(pmt, years, annualRate) {
+      const m = years * 12; if (pmt <= 0 || m <= 0) return 0;
+      const rM = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
+      if (rM === 0) return pmt * m;
+      return pmt * ((Math.pow(1 + rM, m) - 1) / rM) * (1 + rM);
+    }
+
+    function parseNum(val) {
+      const n = parseFloat(String(val || '').replace(',', '.'));
+      return isNaN(n) ? 0 : Math.max(0, n);
+    }
+
+    function collectState() {
+      return {
+        groc: +el('r-groc').value, misc: +el('r-misc').value, elec: +el('r-elec').value,
+        autoBuf: +el('r-auto-buf').value, pct: +el('r-pct').value, cut: +el('r-cut').value,
+        cutSplit: +el('r-cut-split').value, yrs: +el('r-yrs').value, rate: +el('r-rate').value,
+        bbvaNow: parseNum(el('r-bbva-now').value),
+        finecoNow: parseNum(el('r-fineco-now').value),
+        months: +el('r-months').value, curWeek, lastCondo, bucketDates,
+        luceInBbva: el('opt-luce-bbva').checked, autoInBbva: el('opt-auto-bbva').checked,
+        macroLog
+      };
+    }
+
+    function applyState(s) {
+      const st = Object.assign({}, DEFAULTS, s || {});
+      el('r-groc').value = st.groc; el('r-misc').value = st.misc; el('r-elec').value = st.elec;
+      el('r-auto-buf').value = st.autoBuf; el('r-pct').value = st.pct; el('r-cut').value = st.cut;
+      el('r-cut-split').value = st.cutSplit; el('r-yrs').value = st.yrs; el('r-rate').value = st.rate;
+      el('r-bbva-now').value = st.bbvaNow;
+      // Compatibilità con backup v20 (usa finecoQuick o finecoResNow se presente)
+      el('r-fineco-now').value = (st.finecoNow !== undefined) ? st.finecoNow : (st.finecoQuick ?? st.finecoResNow ?? 2500);
+      el('r-months').value = st.months;
+      el('opt-luce-bbva').checked = !!st.luceInBbva; el('opt-auto-bbva').checked = !!st.autoInBbva;
+      curWeek = [1,2,3,4].includes(st.curWeek) ? st.curWeek : 1;
+      lastCondo = (typeof st.lastCondo === 'number' && st.lastCondo > 0) ? st.lastCondo : 500;
+      macroLog = Array.isArray(st.macroLog) ? st.macroLog : [];
+      bucketDates = Object.assign({}, DEFAULTS.bucketDates, st.bucketDates || {});
+      [1,2,3,4].forEach(i => el('wb-' + i).classList.toggle('active', i === curWeek));
+    }
+
+    function saveState(manual = false) {
+      try {
+        const now = new Date();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ savedAt: now.toISOString(), data: collectState() }));
+        const t = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+        lastSavedTime = t;
+        hasUnsavedChanges = false;
+        el('hdr-save').textContent = `OK ${t}`;
+        if (manual) el('save-msg').textContent = `Salvato in locale alle ${t}`;
+      } catch (e) { el('hdr-save').textContent = 'No storage'; }
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (hasUnsavedChanges) {
+        const msg = lastSavedTime
+          ? `Modifiche non salvate. Ultimo salvataggio: ${lastSavedTime}.`
+          : 'Modifiche non salvate.';
+        e.preventDefault();
+        e.returnValue = msg;
+        return msg;
+      }
+    });
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        applyState(p.data || p);
+      } catch (e) {}
+    }
+
+    function resetState() {
+      if (!confirm('Riportare tutto ai valori iniziali?')) return;
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      applyState(DEFAULTS); update(false);
+      el('save-msg').textContent = 'Reset completato.';
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(collectState(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'cfo_v22_1_v5_backup.json'; a.click();
+      URL.revokeObjectURL(url);
+      el('save-msg').textContent = 'Backup JSON scaricato.';
+    }
+
+    function importJson(ev) {
+      const f = ev.target.files && ev.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { const d = JSON.parse(r.result); applyState(d.data || d); update(true); el('save-msg').textContent = 'Backup importato!'; }
+        catch (e) { el('save-msg').textContent = 'File JSON non valido.'; }
+      };
+      r.readAsText(f);
+    }
+
+    // Bottom sheet inline
+    function openSheet(mode) {
+      sheetMode = mode;
+      el('sheet-err').textContent = '';
+      if (mode === 'condo') {
+        el('sheet-title').textContent = 'Registra Condominio (cifra esatta)';
+        el('sheet-name-wrap').classList.add('hidden');
+        el('sheet-rec-wrap').classList.add('hidden');
+        el('sheet-freq').value = 'once';
+        el('sheet-amount').value = String(lastCondo);
+      } else {
+        el('sheet-title').textContent = 'Nuova spesa macro';
+        el('sheet-name-wrap').classList.remove('hidden');
+        el('sheet-rec-wrap').classList.remove('hidden');
+        el('sheet-name').value = '';
+        el('sheet-amount').value = '';
+        el('sheet-freq').value = 'yearly';
+      }
+      el('sheet-backdrop').classList.remove('hidden');
+      setTimeout(() => (mode === 'condo' ? el('sheet-amount') : el('sheet-name')).focus(), 50);
+    }
+    function closeSheet() { el('sheet-backdrop').classList.add('hidden'); }
+    function submitSheet() {
+      const amt = parseFloat(String(el('sheet-amount').value).replace(',', '.'));
+      if (isNaN(amt) || amt <= 0) { el('sheet-err').textContent = 'Inserisci un importo valido > 0.'; return; }
+      const freq = el('sheet-freq').value;
+      if (sheetMode === 'condo') {
+        lastCondo = amt;
+        addMacro('Condominio', amt, 'condo', 'once');
+      } else {
+        const lbl = el('sheet-name').value.trim();
+        if (!lbl) { el('sheet-err').textContent = 'Inserisci un nome spesa.'; return; }
+        addMacro(lbl, amt, null, freq);
+      }
+      closeSheet();
+    }
+
+    function getFreq(item) {
+      if (item.freq === 'monthly' || item.freq === 'yearly' || item.freq === 'once') return item.freq;
+      return item.recurring ? 'monthly' : 'once';
+    }
+
+    function addMacro(label, amount, bucketKey, freq = 'once') {
+      const iso = todayIso();
+      const d = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+      const normFreq = (freq === 'monthly' || freq === 'yearly') ? freq : 'once';
+      macroLog.unshift({ id: Date.now(), date: d, label, amount: Number(amount), freq: normFreq, recurring: normFreq === 'monthly' });
+      if (bucketKey && bucketDates.hasOwnProperty(bucketKey)) {
+        bucketDates[bucketKey] = iso;
+      } else {
+        const low = label.toLowerCase();
+        if (low.includes('condomin')) { lastCondo = Number(amount); bucketDates.condo = iso; }
+        else if (low.includes('rc')) bucketDates.rc = iso;
+        else if (low.includes('inglese') || low.includes('piscina')) bucketDates.figli = iso;
+        else if (low.includes('auto') || low.includes('guast')) bucketDates.auto = iso;
+      }
+      update(true);
+    }
+
+    function startToday() {
+      el('r-months').value = 0;
+      bucketDates.pacStart = todayIso();
+      update(true);
+    }
+
+    function resetBucket(key) {
+      if (bucketDates.hasOwnProperty(key)) {
+        bucketDates[key] = todayIso();
+        update(true);
+      }
+    }
+
+    function fmtBucketDate(iso) {
+      if (!iso) return 'Mai pagato';
+      const dt = new Date(iso + 'T00:00:00');
+      const days = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 86400000));
+      const dStr = dt.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+      return days === 0 ? `Oggi (${dStr})` : `${dStr} (${days}g fa)`;
+    }
+
+    function toggleRecurring(id) {
+      const order = ['once', 'monthly', 'yearly'];
+      macroLog = macroLog.map(x => {
+        if (x.id !== id) return x;
+        const nextFreq = order[(order.indexOf(getFreq(x)) + 1) % order.length];
+        return Object.assign({}, x, { freq: nextFreq, recurring: nextFreq === 'monthly' });
+      });
+      update(true);
+    }
+    function delMacro(id) { macroLog = macroLog.filter(x => x.id !== id); update(true); }
+    function clearMacro() {
+      if (confirm('Svuotare lo storico? (Date secchi e ultima rata condominio restano salvati)')) {
+        macroLog = []; update(true);
+      }
+    }
+    function setWeek(w) { curWeek = w; [1,2,3,4].forEach(i => el('wb-' + i).classList.toggle('active', i === w)); update(true); }
+    function setCut(v) { el('r-cut').value = v; update(true); }
+
+    function drawGainChart(pacBase, yrs, rate) {
+      const ptsInv = [], ptsVal = [];
+      for (let y = 0; y <= yrs; y++) {
+        ptsInv.push(pacBase * 12 * y);
+        ptsVal.push(fvMonthly(pacBase, y, rate));
+      }
+      const maxY = Math.max(1000, ...ptsVal) * 1.15;
+      const padL = 40, padR = 10, padT = 10, padB = 20, W = 360, H = 148;
+      const xP = i => padL + (i / yrs) * (W - padL - padR);
+      const yP = v => padT + (H - padT - padB) - (v / maxY) * (H - padT - padB);
+      const path = arr => arr.map((v,i)=>`${i?'L':'M'}${xP(i).toFixed(1)},${yP(v).toFixed(1)}`).join(' ');
+      let grid = '';
+      for (let k=0; k<=3; k++) {
+        const gv = (maxY/3)*k, gy = yP(gv);
+        grid += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="#334155" stroke-width="0.7" stroke-dasharray="3,3"/>`;
+        grid += `<text x="${padL-4}" y="${(gy+3).toFixed(1)}" fill="#94a3b8" font-size="8.5" text-anchor="end">${gv>=1000?(gv/1000).toFixed(0)+'k':Math.round(gv)}</text>`;
+      }
+      const area = `${path(ptsVal)} L${xP(yrs).toFixed(1)},${yP(ptsInv[yrs]).toFixed(1)} ` +
+        ptsInv.slice().reverse().map((v,idx)=>`L${xP(yrs-idx).toFixed(1)},${yP(v).toFixed(1)}`).join(' ') + ' Z';
+      el('svg-gain').innerHTML = `${grid}<path d="${area}" fill="rgba(16,185,129,0.24)"/><path d="${path(ptsInv)}" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="${path(ptsVal)}" fill="none" stroke="#a78bfa" stroke-width="2.4"/>`;
+    }
+
+    function drawBars(pacBase, cut, rate) {
+      const horizons = [5, 10, 15, 20];
+      const baseVals = horizons.map(y => fvMonthly(pacBase, y, rate));
+      const boostVals = horizons.map(y => fvMonthly(pacBase + cut, y, rate));
+      const maxV = Math.max(4000, ...boostVals) * 1.25;
+      const padL = 12, padR = 12, padT = 22, padB = 20, W = 360, H = 160;
+      const plotW = W - padL - padR, plotH = H - padT - padB, gW = plotW / horizons.length, bW = 22;
+      let out = `<line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="#334155"/>`;
+      horizons.forEach((y, i) => {
+        const cx = padL + i * gW + gW / 2;
+        const h1 = (baseVals[i] / maxV) * plotH, h2 = (boostVals[i] / maxV) * plotH;
+        out += `<rect x="${(cx-bW-2).toFixed(1)}" y="${(padT+plotH-h1).toFixed(1)}" width="${bW}" height="${Math.max(1,h1).toFixed(1)}" rx="3" fill="#64748b"/>`;
+        out += `<rect x="${(cx+2).toFixed(1)}" y="${(padT+plotH-h2).toFixed(1)}" width="${bW}" height="${Math.max(1,h2).toFixed(1)}" rx="3" fill="#10b981"/>`;
+        out += `<text x="${cx.toFixed(1)}" y="${(padT+plotH-Math.max(h1,h2)-5).toFixed(1)}" fill="#6ee7b7" font-size="9" font-weight="bold" text-anchor="middle">+${fmt(boostVals[i]-baseVals[i])}€</text>`;
+        out += `<text x="${cx.toFixed(1)}" y="${H-6}" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">${y}a</text>`;
+      });
+      el('svg-bars').innerHTML = out;
+    }
+
+    function drawDual(pacBase, cut, rate) {
+      const yrs = 20, ptsBase = [], ptsBoost = [];
+      for (let y = 0; y <= yrs; y++) {
+        ptsBase.push(fvMonthly(pacBase, y, rate));
+        ptsBoost.push(fvMonthly(pacBase + cut, y, rate));
+      }
+      const maxY = Math.max(4000, ...ptsBoost) * 1.12;
+      const padL = 40, padR = 10, padT = 10, padB = 20, W = 360, H = 150;
+      const xP = i => padL + (i / yrs) * (W - padL - padR);
+      const yP = v => padT + (H - padT - padB) - (v / maxY) * (H - padT - padB);
+      const path = arr => arr.map((v,i)=>`${i?'L':'M'}${xP(i).toFixed(1)},${yP(v).toFixed(1)}`).join(' ');
+      let grid = '', ticks = '';
+      for (let k=0; k<=3; k++) {
+        const gv = (maxY/3)*k, gy = yP(gv);
+        grid += `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W-padR}" y2="${gy.toFixed(1)}" stroke="#334155" stroke-width="0.7" stroke-dasharray="3,3"/>`;
+        grid += `<text x="${padL-4}" y="${(gy+3).toFixed(1)}" fill="#94a3b8" font-size="8.5" text-anchor="end">${gv>=1000?(gv/1000).toFixed(0)+'k':Math.round(gv)}</text>`;
+      }
+      [0,5,10,15,20].forEach(y => { ticks += `<text x="${xP(y).toFixed(1)}" y="${H-5}" fill="#94a3b8" font-size="8.5" text-anchor="middle">${y}a</text>`; });
+      const area = `${path(ptsBoost)} L${xP(yrs).toFixed(1)},${yP(ptsBase[yrs]).toFixed(1)} ` +
+        ptsBase.slice().reverse().map((v,idx)=>`L${xP(yrs-idx).toFixed(1)},${yP(v).toFixed(1)}`).join(' ') + ' Z';
+      el('svg-dual').innerHTML = `${grid}${ticks}<path d="${area}" fill="rgba(16,185,129,0.28)"/><path d="${path(ptsBase)}" fill="none" stroke="#38bdf8" stroke-width="2"/><path d="${path(ptsBoost)}" fill="none" stroke="#10b981" stroke-width="2.4"/>`;
+    }
+
+    function update(persist = false) {
+      const g = +el('r-groc').value, m = +el('r-misc').value, elec = +el('r-elec').value;
+      const autoBuf = +el('r-auto-buf').value, pct = +el('r-pct').value, cut = +el('r-cut').value;
+      const cutSplit = +el('r-cut-split').value;
+      const cutFromMisc = Math.min(m, Math.round(cut * (cutSplit / 100) * 100) / 100);
+      const cutFromGroc = Math.min(g, Math.round((cut - cutFromMisc) * 100) / 100);
+      const mEff = Math.max(0, m - cutFromMisc);
+      const gEff = Math.max(0, g - cutFromGroc);
+
+      const yrs = +el('r-yrs').value, rate = +el('r-rate').value;
+      const months = +el('r-months').value;
+      const luceInBbva = el('opt-luce-bbva').checked, autoInBbva = el('opt-auto-bbva').checked;
+
+      const recurringMonthly = macroLog.reduce((s, x) => {
+        const f = getFreq(x);
+        const amt = Number(x.amount || 0);
+        if (f === 'monthly') return s + amt;
+        if (f === 'yearly') return s + (amt / 12);
+        return s;
+      }, 0);
+      const oneOffTotal = macroLog.reduce((s, x) => getFreq(x) === 'once' ? s + Number(x.amount || 0) : s, 0);
+
+      const condoM = Math.round(lastCondo / 3);
+      const condoAdjusted = Math.abs(lastCondo - 500) >= 0.01;
+      const fixedLocked = BASE_NO_CONDO + condoM + recurringMonthly;
+
+      const expBase = fixedLocked + elec + autoBuf + g + m;
+      const sav = Math.max(0, INCOME - expBase);
+      const pacBase = Math.round(sav * (pct / 100));
+      const actualCut = Math.round(cutFromMisc + cutFromGroc);
+      const pacTotal = pacBase + actualCut;
+      const buf = sav - pacBase;
+
+      const bbvaAmt = Math.round(gEff + mEff) + (luceInBbva ? elec : 0) + (autoInBbva ? AUTO_WORK_M : 0);
+      const finecoStay = INCOME - MUTUO_M - bbvaAmt - pacTotal;
+      const weekBudget = bbvaAmt / 4;
+      const totReserves = condoM + RC_M + FIGLI_ING_M + FIGLI_PISC_M + autoBuf + recurringMonthly + (!luceInBbva ? elec : 0) + buf;
+
+      // Riconciliazione esplicita
+      const fissiFinecoMese = FIXED_BILLS_M + FIXED_OTHER_M + BANK_FEE_1_M + BANK_FEE_2_M + recurringMonthly + (!luceInBbva ? elec : 0) + (!autoInBbva ? AUTO_WORK_M : 0);
+      const nextRata = Math.max(lastCondo, 800);
+      const finecoNow = parseNum(el('r-fineco-now').value);
+      const needTotal = fissiFinecoMese + nextRata;
+      const qDiff = finecoNow - needTotal;
+
+      // HERO 3-SECONDI
+      const heroDash = el('hero-dash'), heroLight = el('hero-light');
+      if (qDiff >= 150) {
+        heroDash.className = 'dash';
+        heroLight.className = 'hero-light';
+        el('hero-status-lbl').textContent = 'IN BOLLA — Ce la fai';
+        el('hero-delta').textContent = `+${fmtExact(qDiff)} €`;
+      } else if (qDiff >= 0) {
+        heroDash.className = 'dash state-warn';
+        heroLight.className = 'hero-light warn';
+        el('hero-status-lbl').textContent = 'A PELO — Non alzare PAC';
+        el('hero-delta').textContent = `+${fmtExact(qDiff)} €`;
+      } else {
+        heroDash.className = 'dash state-bad';
+        heroLight.className = 'hero-light bad';
+        el('hero-status-lbl').textContent = 'ATTENZIONE — Copertura bassa';
+        el('hero-delta').textContent = `−${fmtExact(Math.abs(qDiff))} €`;
+      }
+
+      el('d-mutuo').textContent = fmt(MUTUO_M) + ' €';
+      el('d-bbva').textContent = fmt(bbvaAmt) + ' €';
+      el('d-bbva-sub').textContent = `~${fmt(weekBudget)} €/sett`;
+      el('d-pac').textContent = fmt(pacTotal) + ' €/m';
+      el('d-pac-sub').textContent = actualCut > 0 ? `Base ${fmt(pacBase)} + ${fmt(actualCut)} €` : `ETF (${pct}%)`;
+      el('d-fineco').textContent = fmt(finecoStay) + ' €';
+      el('d-fineco-sub').textContent = `Riserve: ${fmt(totReserves)} €/m`;
+      el('hero-need').textContent = `Soglia: ${fmt(needTotal)} €`;
+      el('hero-formula').textContent = `Fissi ${fmt(fissiFinecoMese)}€ + rata max ${fmt(nextRata)}€`;
+      const refMonth = new Date().toLocaleDateString('it-IT', { month: 'short', year: 'numeric' });
+      el('hero-period').textContent = `Rif: ${refMonth}`;
+
+      const condoAlert = el('condo-hero-alert');
+      if (condoAdjusted) {
+        condoAlert.classList.remove('hidden');
+        el('condo-hero-txt').textContent = `Condominio: ${fmtExact(lastCondo)} € → ${fmt(condoM)} €/m`;
+      } else {
+        condoAlert.classList.add('hidden');
+      }
+
+      // SEMAFORO BBVA
+      const targets = [bbvaAmt * 0.75, bbvaAmt * 0.50, bbvaAmt * 0.25, 0];
+      const tgt = targets[curWeek - 1];
+      const bNow = parseNum(el('r-bbva-now').value);
+      const bDiff = bNow - tgt;
+      el('w-target-lbl').textContent = `Target S${curWeek}: ${fmt(tgt)} €`;
+      el('bbva-rem').textContent = fmtExact(bNow) + ' €';
+      el('bbva-quota').textContent = fmt(weekBudget) + ' €';
+      el('bbva-tgt').textContent = fmt(tgt) + ' €';
+      const bStat = el('bbva-status');
+      if (bDiff >= 0) {
+        bStat.className = 'status-box status-ok';
+        bStat.textContent = `VERDE — Puoi spendere max ${fmtExact(bDiff)} € per restare sul target (${fmt(tgt)} €)`;
+        el('sum-bbva-badge').textContent = 'VERDE';
+        el('sum-bbva-badge').className = 'badge';
+      } else if (bDiff >= -weekBudget * 0.35) {
+        bStat.className = 'status-box status-warn';
+        bStat.textContent = `GIALLO — Sotto di ${fmtExact(Math.abs(bDiff))} €`;
+        el('sum-bbva-badge').textContent = 'GIALLO';
+        el('sum-bbva-badge').className = 'badge badge-amber';
+      } else {
+        bStat.className = 'status-box status-bad';
+        bStat.textContent = `ROSSO — Fuori di ${fmtExact(Math.abs(bDiff))} €`;
+        el('sum-bbva-badge').textContent = 'ROSSO';
+        el('sum-bbva-badge').className = 'badge badge-red';
+      }
+
+      // PAGAMENTI MACRO & RISERVE (usa stessa fonte di verità finecoNow)
+      el('btn-condo-last').textContent = `Ultima: ${fmtExact(lastCondo)} € → ${fmt(condoM)} €/m`;
+      el('detail-condo-note').textContent = `${fmtExact(lastCondo)} € → ${fmt(condoM)} €/m`;
+      el('age-condo').textContent = fmtBucketDate(bucketDates.condo);
+      el('age-rc').textContent = fmtBucketDate(bucketDates.rc);
+      el('age-figli').textContent = fmtBucketDate(bucketDates.figli);
+      el('age-auto').textContent = fmtBucketDate(bucketDates.auto);
+      el('age-pac').textContent = fmtBucketDate(bucketDates.pacStart);
+
+      if (months === 0) {
+        el('v-months').textContent = '0 mesi (oggi)';
+        el('ref-start-lbl').textContent = 'Da: oggi';
+      } else {
+        el('v-months').textContent = months + (months === 1 ? ' mese' : ' mesi');
+        const refStart = new Date(); refStart.setMonth(refStart.getMonth() - months);
+        el('ref-start-lbl').textContent = `Da: ${refStart.toLocaleDateString('it-IT', { month: 'short', year: 'numeric' })}`;
+      }
+
+      const macroAcc = totReserves * months;
+      const macroPaid = oneOffTotal;
+      const macroExp = Math.max(0, macroAcc - macroPaid);
+      el('macro-rec-summary').innerHTML = `<span>Ricorrenti: <strong>${fmtExact(recurringMonthly)} €/m</strong></span><span>Puntuali (scalati): <strong>${fmtExact(oneOffTotal)} €</strong></span>`;
+      el('badge-tari').textContent = recurringMonthly > 0 ? `Ricorr. +${fmt(recurringMonthly)}€/m` : 'TARI: puntuale';
+      const resDiff = finecoNow - fissiFinecoMese - macroExp;
+      const rStat = el('fineco-res-status');
+      if (months === 0) {
+        rStat.className = 'status-box status-ok';
+        rStat.textContent = `PARTI DA OGGI — Nessuna riserva arretrata richiesta (attese 0 €). Libere su Fineco: ${fmt(finecoNow - fissiFinecoMese)} €`;
+        el('sum-macro-badge').textContent = 'OGGI';
+        el('sum-macro-badge').className = 'badge';
+      } else if (resDiff >= 0) {
+        rStat.className = 'status-box status-ok';
+        rStat.textContent = `RISERVE OK — Attese ${fmt(macroExp)} € (puntuali −${fmt(macroPaid)}€), libere ${fmt(finecoNow - fissiFinecoMese)} € (+${fmtExact(resDiff)} €)`;
+        el('sum-macro-badge').textContent = 'OK';
+        el('sum-macro-badge').className = 'badge';
+      } else {
+        rStat.className = 'status-box status-bad';
+        rStat.textContent = `SOTTO — Attese ${fmt(macroExp)} €, libere ${fmt(finecoNow - fissiFinecoMese)} € (${fmtExact(resDiff)} €)`;
+        el('sum-macro-badge').textContent = 'SOTTO';
+        el('sum-macro-badge').className = 'badge badge-red';
+      }
+
+      el('macro-log').innerHTML = macroLog.length
+        ? macroLog.map(x => {
+            const f = getFreq(x);
+            const tag = f === 'monthly'
+              ? '<span class="tag" style="margin-left:4px;">RICORR/M</span>'
+              : f === 'yearly'
+                ? `<span class="tag p" style="margin-left:4px;">ANNO ÷12 (${fmtExact(x.amount / 12)}€/m)</span>`
+                : '<span class="tag b" style="margin-left:4px;">PUNTUALE</span>';
+            const toggleLbl = f === 'once' ? '→ Mese' : (f === 'monthly' ? '→ Anno' : '→ Punt.');
+            return `<div class="log-item"><span>${x.date} · <strong>${x.label}</strong>${tag}</span><span style="display:flex;align-items:center;gap:4px;"><strong>${fmtExact(x.amount)} €</strong> <button class="bucket-btn" onclick="toggleRecurring(${x.id})">${toggleLbl}</button> <button class="log-del" onclick="delMacro(${x.id})">✕</button></span></div>`;
+          }).join('')
+        : '<div style="color:var(--muted);text-align:center;padding:8px;">Nessun pagamento registrato</div>';
+
+      // LEVE
+      el('v-groc').textContent = fmt(g) + ' €/m';
+      el('w-groc').textContent = '~' + fmt(g * 12 / 52) + ' €/sett';
+      el('v-misc').textContent = fmt(m) + ' €/m';
+      el('w-misc').textContent = '~' + fmt(m * 12 / 52) + ' €/sett';
+      el('v-elec').textContent = fmt(elec) + ' €/m';
+      el('v-auto-buf').textContent = fmt(autoBuf) + ' €/m';
+      el('v-pct').textContent = pct + '%';
+      el('sum-pac-badge').textContent = `PAC ${fmt(pacTotal)} €/m`;
+      el('cut-channel-pill').textContent = actualCut > 0
+        ? `Micro-taglio attivo: BBVA −${fmt(actualCut)} € → PAC +${fmt(actualCut)} €`
+        : 'Nessun micro-taglio extra attivo';
+
+      // TABELLA BONIFICI & RICONCILIAZIONE ESATTA (= 4.900 €)
+      const rows = [
+        ['Mutuo casa', '→ Mutuo', 'RATA-MUTUO', 'b', MUTUO_M],
+        ['Spesa + Cazzatine' + (luceInBbva ? ' + Luce' : '') + (autoInBbva ? ' + Auto' : ''), '→ BBVA', 'SPESA-MESE', 'g', bbvaAmt],
+        ['Consulente Fineco (ETF)', '→ Consulente', 'PAC-ETF-CONS', 'p', pacTotal],
+        [`Condominio (${fmtExact(lastCondo)}€/trim)`, 'Fineco (acc.)', 'RATE-COND', '', condoM],
+        ['RC Auto (800€ × 2)', 'Fineco (acc.)', 'RATE-RC', '', RC_M],
+        ['Inglese (2 figli)', 'Fineco (acc.)', 'FIGLI-ING', '', FIGLI_ING_M],
+        ['Piscina (2 figli)', 'Fineco (acc.)', 'FIGLI-PISC', '', FIGLI_PISC_M],
+        ['Guasti Auto', 'Fineco (acc.)', 'AUTO-CUSC', '', autoBuf],
+        ['Fissi casa/utenze Fineco', 'Fineco (fisso)', 'FISSI-CASA', '', FIXED_BILLS_M],
+        ['Altri fissi Fineco', 'Fineco (fisso)', 'FISSI-ALTRI', '', FIXED_OTHER_M],
+        ['Servizi bancari Fineco', 'Fineco (fisso)', 'SERV-FINECO', '', BANK_FEE_1_M + BANK_FEE_2_M]
+      ];
+      if (!luceInBbva) rows.push(['Luce (stima)', 'Fineco (acc.)', 'LUCE-ACC', '', elec]);
+      if (!autoInBbva) rows.push(['Auto lavoro', 'Fineco (fisso)', 'AUTO-LAV', '', AUTO_WORK_M]);
+            if (recurringMonthly > 0) rows.push(['Macro ricorrenti (log)', 'Fineco (ricorr.)', 'MACRO-RIC', 'p', recurringMonthly]);
+      if (buf > 0) rows.push(['Cuscinetto margine', 'Fineco', 'CUSC-FINECO', 'g', buf]);
+
+      const totAlloc = rows.reduce((s, r) => s + r[4], 0);
+      el('sum-recon-badge').textContent = fmt(totAlloc) + ' €';
+      el('tbl-reserves').innerHTML = rows.map(([n,c,t,cls,v]) =>
+        `<tr><td><strong>${n}</strong></td><td><span class="tag ${cls}">${c}</span></td><td><span class="tag">${t}</span></td><td class="num"><strong>${fmt(v)} €</strong></td></tr>`
+      ).join('') + `<tr class="tot-row"><td colspan="3">TOTALE ALLOCATO (vs ${fmt(INCOME)} €)</td><td class="num">${fmt(totAlloc)} €</td></tr>`;
+
+      // GUADAGNO ETF & GRAFICI SVG
+      el('v-yrs').textContent = yrs + ' anni';
+      el('v-rate').textContent = rate.toFixed(1).replace('.', ',') + '%';
+      el('etf-base-lbl').textContent = fmt(pacBase) + ' €/m';
+      const invTot = pacBase * 12 * yrs;
+      const valTot = fvMonthly(pacBase, yrs, rate);
+      const gainTot = valTot - invTot;
+      const taxTot = Math.max(0, gainTot * 0.26);
+      const netGainTot = gainTot - taxTot;
+
+      const invBoost = (pacBase + actualCut) * 12 * yrs;
+      const valBoost = fvMonthly(pacBase + actualCut, yrs, rate);
+      const gainBoost = valBoost - invBoost;
+      const netGainBoost = gainBoost * 0.74;
+      const deltaExtraNet = (invBoost + netGainBoost) - (invTot + netGainTot);
+
+      el('k-inv').textContent = fmt(invTot) + ' €';
+      el('k-val').textContent = fmt(valTot) + ' €';
+      el('k-gain').textContent = '+' + fmt(gainTot) + ' €';
+      el('k-tax').textContent = '-' + fmt(taxTot) + ' €';
+      el('k-net-gain').textContent = '+' + fmt(netGainTot) + ' €';
+      el('k-delta-extra').textContent = '+' + fmt(deltaExtraNet) + ' €';
+
+      drawGainChart(pacBase, yrs, rate);
+      el('v-cut').textContent = '+' + fmt(cut) + ' €/m';
+      el('v-cut-split').textContent = `${cutSplit}% / ${100 - cutSplit}%`;
+      el('cut-split-misc').textContent = `−${fmtExact(cutFromMisc)} € Cazz.`;
+      el('cut-split-groc').textContent = `−${fmtExact(cutFromGroc)} € Spesa`;
+      el('sum-cut-badge').textContent = '+' + fmt(actualCut) + ' €/m';
+      document.querySelectorAll('#cut-chips .chip').forEach(c => c.classList.toggle('active', c.textContent.trim() === `+${cut} €/m`));
+      drawBars(pacBase, actualCut, rate);
+      drawDual(pacBase, actualCut, rate);
+
+      const steps = [2, 5, 10, 20, 50, 100];
+      const all = steps.includes(cut) ? steps : [...steps, cut].sort((a,b)=>a-b);
+      el('tbl-micro').innerHTML = all.filter(v => v > 0).map(v =>
+        `<tr class="${v===cut?'hl-row':''}"><td><strong>+${fmt(v)} €/m</strong></td><td class="num">+${fmt(fvMonthly(v,5,rate))} €</td><td class="num">+${fmt(fvMonthly(v,10,rate))} €</td><td class="num">+${fmt(fvMonthly(v,15,rate))} €</td><td class="num"><strong>+${fmt(fvMonthly(v,20,rate))} €</strong></td></tr>`
+      ).join('');
+
+      if (persist) {
+        hasUnsavedChanges = true;
+        saveState(false);
+      }
+    }
+
+    ['r-groc','r-misc','r-elec','r-auto-buf','r-pct','r-bbva-now','r-fineco-now','r-months','r-cut','r-cut-split','r-yrs','r-rate','opt-luce-bbva','opt-auto-bbva'].forEach(id => {
+      el(id).addEventListener('input', () => update(true));
+      el(id).addEventListener('change', () => update(true));
+    });
+    loadState(); update(false);
+
+
+    function calcAutoWeekFrom27() {
+      const today = new Date();
+      const day = today.getDate();
+      // Giorni trascorsi dal 27 del ciclo corrente (0 = giorno 27)
+      let daysSince27 = 0;
+      if (day >= 27) {
+        daysSince27 = day - 27;
+      } else {
+        const prevMonthLastDay = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        daysSince27 = (prevMonthLastDay - 27) + day;
+      }
+      if (daysSince27 <= 6) return 1;
+      if (daysSince27 <= 13) return 2;
+      if (daysSince27 <= 20) return 3;
+      return 4;
+    }
+
+    function openCheckin() {
+      el('ci-fineco').value = el('r-fineco-now').value;
+      el('ci-bbva').value = el('r-bbva-now').value;
+      el('ci-week').value = String(calcAutoWeekFrom27());
+      const curM = Math.min(6, Math.max(0, +el('r-months').value || 0));
+      el('ci-months').value = String(curM);
+      el('ci-summary').classList.add('hidden');
+      el('checkin-backdrop').classList.remove('hidden');
+    }
+
+    function closeCheckin() {
+      el('checkin-backdrop').classList.add('hidden');
+    }
+
+    function applyCheckin() {
+      const fVal = el('ci-fineco').value.trim();
+      const bVal = el('ci-bbva').value.trim();
+      if (fVal !== '') el('r-fineco-now').value = parseNum(fVal);
+      if (bVal !== '') el('r-bbva-now').value = parseNum(bVal);
+      const selW = +el('ci-week').value;
+      if ([1,2,3,4].includes(selW)) {
+        curWeek = selW;
+        [1,2,3,4].forEach(i => el('wb-' + i).classList.toggle('active', i === curWeek));
+      }
+      el('r-months').value = el('ci-months').value;
+
+      update(true);
+
+      const heroLbl = el('hero-status-lbl').textContent;
+      const heroDelta = el('hero-delta').textContent;
+      const bbvaBadge = el('sum-bbva-badge').textContent;
+      const bbvaMsg = el('bbva-status').textContent;
+      const finecoNow = parseNum(el('r-fineco-now').value);
+      const bbvaNow = parseNum(el('r-bbva-now').value);
+      const mNow = +el('r-months').value;
+      const mLbl = mNow === 0 ? '0 mesi (oggi)' : `${mNow} ${mNow === 1 ? 'mese' : 'mesi'}`;
+
+      // Calcola i valori live per la heatmap macro e il tetto settimanale
+      const g = +el('r-groc').value, m = +el('r-misc').value, elec = +el('r-elec').value;
+      const cut = +el('r-cut').value, cutSplit = +el('r-cut-split').value;
+      const cutFromMisc = Math.min(m, Math.round(cut * (cutSplit / 100) * 100) / 100);
+      const cutFromGroc = Math.min(g, Math.round((cut - cutFromMisc) * 100) / 100);
+      const mEff = Math.max(0, m - cutFromMisc), gEff = Math.max(0, g - cutFromGroc);
+      const luceInBbva = el('opt-luce-bbva').checked, autoInBbva = el('opt-auto-bbva').checked;
+      const bbvaAmtLive = Math.round(gEff + mEff) + (luceInBbva ? elec : 0) + (autoInBbva ? AUTO_WORK_M : 0);
+      const weekBudgetLive = bbvaAmtLive / 4;
+      const tgtLive = [bbvaAmtLive * 0.75, bbvaAmtLive * 0.50, bbvaAmtLive * 0.25, 0][curWeek - 1];
+      const bDiffLive = bbvaNow - tgtLive;
+
+      const recurringMonthlyLive = macroLog.reduce((s, x) => {
+        const f = getFreq(x), amt = Number(x.amount || 0);
+        if (f === 'monthly') return s + amt;
+        if (f === 'yearly') return s + (amt / 12);
+        return s;
+      }, 0);
+      const fissiFinecoLive = FIXED_BILLS_M + FIXED_OTHER_M + BANK_FEE_1_M + BANK_FEE_2_M + recurringMonthlyLive + (!luceInBbva ? elec : 0) + (!autoInBbva ? AUTO_WORK_M : 0);
+      const qDiffLive = finecoNow - (fissiFinecoLive + Math.max(lastCondo, 800));
+
+      const finecoHmClass = qDiffLive >= 150 ? 'ok' : (qDiffLive >= 0 ? 'warn' : (qDiffLive >= -250 ? 'orange' : 'bad'));
+      const bbvaHmClass = bDiffLive >= 0 ? 'ok' : (bDiffLive >= -weekBudgetLive * 0.35 ? 'warn' : (bDiffLive >= -weekBudgetLive ? 'orange' : 'bad'));
+      const bbvaMaxWk = Math.max(0, bDiffLive);
+
+      const sumEl = el('ci-summary');
+      sumEl.innerHTML =
+        `<div class="row"><span><strong>Settimana (dal 27)</strong></span><strong>S${curWeek} · Metodo: ${mLbl}</strong></div>` +
+        `<div class="ci-heatmap">` +
+          `<div class="ci-hm-cell ${finecoHmClass}">Fineco (${fmtExact(finecoNow)} €)<span class="ci-hm-sub">${heroLbl} (${heroDelta})</span></div>` +
+          `<div class="ci-hm-cell ${bbvaHmClass}">BBVA (${fmtExact(bbvaNow)} €)<span class="ci-hm-sub">${bbvaBadge} · max ${fmtExact(bbvaMaxWk)} €/sett</span></div>` +
+        `</div>` +
+        `<div style="color:var(--muted);font-size:0.74rem;margin-top:6px;"><strong>Tetto settimanale (BBVA):</strong> ${bDiffLive >= 0 ? `puoi spendere max ${fmtExact(bDiffLive)} € questa settimana per restare sul target (${fmt(tgtLive)} €).` : `${bbvaMsg}`}</div>` +
+        `<button type="button" class="sm-btn btn-save" style="width:100%;margin-top:9px;" onclick="closeCheckin()">Chiudi</button>`;
+      sumEl.classList.remove('hidden');
+    }
+
+    // Mostra il widget automaticamente all'apertura con gli ultimi valori salvati
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(openCheckin, 120);
+    });
+  </script>
+
+  <!-- POPUP CHECK-IN RAPIDO ALL'APERTURA -->
+  <div class="checkin-backdrop hidden" id="checkin-backdrop" onclick="if(event.target===this) closeCheckin()">
+    <div class="checkin-card">
+      <div class="checkin-head">
+        <span class="checkin-title">Check-in rapido di oggi</span>
+        <button type="button" class="log-del" style="border-color:var(--border);color:var(--muted);" onclick="closeCheckin()">✕</button>
+      </div>
+      <div class="sheet-field">
+        <label for="ci-fineco">Fineco oggi (esclusi 28k) — opzionale</label>
+        <input type="number" inputmode="decimal" step="0.01" id="ci-fineco" class="sheet-input" placeholder="Lascia vuoto per tenere l'ultimo">
+      </div>
+      <div class="sheet-field">
+        <label for="ci-bbva">BBVA oggi — opzionale</label>
+        <input type="number" inputmode="decimal" step="0.01" id="ci-bbva" class="sheet-input" placeholder="Lascia vuoto per tenere l'ultimo">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="sheet-field">
+          <label for="ci-week">Settimana (dal 27)</label>
+          <select id="ci-week" class="sheet-input">
+            <option value="1">S1 (27–3)</option>
+            <option value="2">S2 (4–10)</option>
+            <option value="3">S3 (11–17)</option>
+            <option value="4">S4 (18–26)</option>
+          </select>
+        </div>
+        <div class="sheet-field">
+          <label for="ci-months">Metodo attivo da</label>
+          <select id="ci-months" class="sheet-input">
+            <option value="0">0 mesi (oggi)</option>
+            <option value="1">1 mese</option>
+            <option value="2">2 mesi</option>
+            <option value="3">3 mesi</option>
+            <option value="4">4 mesi</option>
+            <option value="5">5 mesi</option>
+            <option value="6">6+ mesi</option>
+          </select>
+        </div>
+      </div>
+      <div class="sheet-actions" style="margin-top:8px;">
+        <button type="button" class="sm-btn" onclick="closeCheckin()">Salta</button>
+        <button type="button" class="sm-btn btn-save" onclick="applyCheckin()">Aggiorna & Resoconto</button>
+      </div>
+      <div class="checkin-summary hidden" id="ci-summary"></div>
+    </div>
+  </div>
+</body>
+</html>

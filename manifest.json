@@ -1,0 +1,9 @@
+{
+  "name": "CFO Mobile",
+  "short_name": "CFO",
+  "start_url": "./cfo_mobile_v22_1_2-v5.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": []
+}

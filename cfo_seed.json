@@ -1,0 +1,17 @@
+{
+  "groc": 1004,
+  "misc": 200,
+  "elec": 100,
+  "autoBuf": 50,
+  "pct": 70,
+  "cut": 10,
+  "cutSplit": 70,
+  "yrs": 10,
+  "rate": 6,
+  "months": 0,
+  "curWeek": 1,
+  "luceInBbva": false,
+  "autoInBbva": false,
+  "lastCondo": 500,
+  "macroLog": []
+}
